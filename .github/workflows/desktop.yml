@@ -165,7 +165,7 @@ jobs:
         working-directory: q-one-life/desktop
         run: pnpm test
       - name: Restore pinned E2E model
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/qone-e2e-model
           key: ${{ matrix.platform }}-qwen3-model-v1
