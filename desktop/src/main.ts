@@ -1124,7 +1124,11 @@ function registerIpc(): void {
     } catch (error) {
       // A failed restore still has to bring the app back up, but it must not
       // stay invisible: the renderer reloads below and would wipe its toast.
-      console.error(`[q-one] backup restore failed: ${redactError(error)}`);
+      const message = redactError(error);
+      console.error(`[q-one] backup restore failed: ${message}`);
+      await fs
+        .writeFile(path.join(app.getPath("userData"), "restore-error.log"), message)
+        .catch(() => undefined);
       const ready = await startSidecar(dataDirectory!);
       if (mainWindow) await mainWindow.loadURL(`http://127.0.0.1:${ready.port}`);
       throw error;
