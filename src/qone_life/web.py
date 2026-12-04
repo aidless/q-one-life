@@ -150,7 +150,7 @@ def create_app(
         """读取并合并默认设置与磁盘上的已保存设置。"""
         saved = {}
         if settings_path.exists():
-            saved = json.loads(settings_path.read_text())
+            saved = json.loads(settings_path.read_text(encoding="utf-8"))
         value = DEFAULTS | saved
         # 早于 1.0 的安装已有设置，不应因为新出现的开关就重新走首次设置流程。
         if settings_path.exists() and "onboarding_complete" not in saved:

@@ -209,7 +209,7 @@ def apply_pending(directory, repository, ledger):
     if not marker.exists():
         return
 
-    raw = json.loads(marker.read_text())
+    raw = json.loads(marker.read_text(encoding="utf-8"))
     tables = validate_backup(raw)
 
     with repository.connect() as db:
