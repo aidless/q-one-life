@@ -399,7 +399,7 @@ def run_one(task: dict[str, Any], seed: int, variant: str, data_root: Path,
             "A numerical gain on shuffled labels is not discovery. No arbitrary code synthesis was tested.\n"
         )
         (directory / "draft.md").write_text(manuscript)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — record the failure instead of losing the receipt
         record.update({"status": "inconclusive", "failure_type": type(exc).__name__, "failure": str(exc)[:250]})
     record["model_calls"] = gateway.calls
     record["elapsed_sec"] = time.monotonic() - start

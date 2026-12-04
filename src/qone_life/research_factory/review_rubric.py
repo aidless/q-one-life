@@ -9,9 +9,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 RUBRIC_SCHEMA = "q-one-review-rubric-v1"
 
@@ -98,7 +99,7 @@ def run_mechanical_checks(manuscript: str, ledger: str) -> dict[str, Any]:
         },
         {
             "check_id": "limitations_section",
-            "passed": bool(re.search(r"\b(limitations?|threats to validity)\b", manuscript, re.I)),
+            "passed": bool(re.search(r"\b(limitations?|threats to validity)\b", manuscript, re.IGNORECASE)),
             "detail": "limitations section present",
         },
         {
@@ -107,7 +108,7 @@ def run_mechanical_checks(manuscript: str, ledger: str) -> dict[str, Any]:
                 re.search(
                     r"\b(reproducib\w*|code availability|artifact availability|open.?source)\b",
                     manuscript,
-                    re.I,
+                    re.IGNORECASE,
                 )
             ),
             "detail": "reproducibility or artifact statement present",

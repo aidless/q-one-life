@@ -42,10 +42,10 @@ class IntegrityTests(unittest.TestCase):
             json.dumps({"max_runtime_sec": 60, "max_disk_gb": 1}),
         )
         prereg = self._write("prereg.json", json.dumps({"version": "1.0.0"}))
-        return dict(
-            manuscript=manuscript, ledger=ledger, results=results,
-            bibliography=bib, job=job, preregistration=prereg,
-        )
+        return {
+            "manuscript": manuscript, "ledger": ledger, "results": results,
+            "bibliography": bib, "job": job, "preregistration": prereg,
+        }
 
     def test_rf_unresolved_placeholder_is_violation(self):
         paths = self._clean()

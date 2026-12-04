@@ -11,9 +11,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 CANDIDATE_SCHEMA = "q-one-hypothesis-candidates-v1"
 SCREENING_SCHEMA = "q-one-hypothesis-screening-v1"

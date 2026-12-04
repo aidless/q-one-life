@@ -11,9 +11,10 @@ import hashlib
 import json
 import re
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 SCHEMA = "qone-free-multimodel-judge-v1"
 DEFAULT_BASE_URL = "http://127.0.0.1:3425/v1"
@@ -247,7 +248,7 @@ def grade_batch(
                     score, explanation = parse_judge_response(extract_content(payload))
                     last_error = ""
                     break
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 — one model must not abort the panel
                     last_error = redact(f"{type(exc).__name__}: {exc}")[:300]
                     if attempt + 1 < config.retries:
                         sleep(min(2.0 ** attempt, 4.0))
@@ -315,7 +316,7 @@ def probe_candidates(
                                 "raw_response_sha256": raw_hash})
                 passed.append(model_id)
                 break
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 — record the probe failure, keep the panel alive
                 error = redact(f"{type(exc).__name__}: {exc}")[:300]
                 if attempt + 1 < retries:
                     sleep(min(2.0 ** attempt, 4.0))

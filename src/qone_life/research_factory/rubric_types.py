@@ -105,7 +105,7 @@ def infer_paper_type(manuscript: str) -> str:
     for name, spec in TYPE_RUBRICS.items():
         hits = sum(
             1 for pattern in spec["checks"].values()
-            if re.search(pattern, manuscript, re.I)
+            if re.search(pattern, manuscript, re.IGNORECASE)
         )
         scores[name] = hits
     best = max(scores.values())
@@ -135,7 +135,7 @@ def evaluate_type_rubric(
     spec = TYPE_RUBRICS[resolved_type]
     checks = []
     for check_id, pattern in spec["checks"].items():
-        matched = bool(re.search(pattern, text, re.I))
+        matched = bool(re.search(pattern, text, re.IGNORECASE))
         checks.append({
             "check_id": check_id,
             "passed": matched,

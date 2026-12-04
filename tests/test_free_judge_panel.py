@@ -5,6 +5,7 @@ from pathlib import Path
 
 from qone_life.research_factory.free_judge_panel import (
     CANDIDATE_MODELS,
+    JudgeParseError,
     PanelConfig,
     build_messages,
     canonical_sha256,
@@ -55,7 +56,7 @@ class FreeJudgePanelTests(unittest.TestCase):
     def test_parse_rejects_bad_score_and_missing_explanation(self):
         for text in ('{"score": 2, "explanation": "bad"}',
                      '{"score": 0.5}', 'not json'):
-            with self.subTest(text=text), self.assertRaises(Exception):
+            with self.subTest(text=text), self.assertRaises(JudgeParseError):
                 parse_judge_response(text)
 
     def test_prompt_disallows_tools_and_requires_json_only(self):
@@ -127,6 +128,7 @@ class FreeJudgePanelTests(unittest.TestCase):
 
     def test_go_cli_never_writes_budget_secret(self):
         from unittest.mock import patch
+
         from scripts.run_free_judge_panel import main
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -142,6 +144,7 @@ class FreeJudgePanelTests(unittest.TestCase):
 
     def test_verifier_rejects_judge_disagreement(self):
         import tempfile
+
         from scripts import verify_paperbench_full10
 
         with tempfile.TemporaryDirectory() as tmp:
