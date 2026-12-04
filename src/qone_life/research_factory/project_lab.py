@@ -281,9 +281,19 @@ def verify_project(
     with tempfile.TemporaryDirectory(prefix="qone-project-lab-") as temporary:
         root = Path(temporary) / "project"
         build_project(files, root, hidden_tests)
+        passthrough = {"PATH", "LANG", "LC_ALL", "PYTHONHASHSEED", "HOME"}
+        if os.name == "nt":
+            # CreateProcess and the pytest child need the Windows system
+            # variables (SYSTEMROOT especially) that a bare POSIX-style
+            # environment would drop.
+            passthrough.update({
+                "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE",
+                "COMSPEC", "PATHEXT", "NUMBER_OF_PROCESSORS",
+                "PROCESSOR_ARCHITECTURE",
+            })
         environment = {
             name: value for name, value in os.environ.items()
-            if name in {"PATH", "LANG", "LC_ALL", "PYTHONHASHSEED", "HOME"}
+            if name in passthrough
         }
         environment["PYTHONHASHSEED"] = "0"
         environment["HOME"] = str(root)

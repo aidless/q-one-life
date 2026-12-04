@@ -288,7 +288,7 @@ class DesktopBoundaryTests(unittest.TestCase):
     @unittest.skipUnless(hasattr(urllib.request, "urlopen"), "urllib unavailable")
     def test_sidecar_handshake_and_single_instance_lock(self):
         capability = "s" * 64
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             process = subprocess.Popen(
                 [sys.executable, "-m", "qone_life.sidecar", "--data-dir", folder],
                 stdin=subprocess.PIPE,
