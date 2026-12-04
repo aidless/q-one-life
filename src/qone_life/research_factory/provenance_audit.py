@@ -40,6 +40,19 @@ def manifest_sha256(manifest: dict[str, Any]) -> str:
     return hashlib.sha256(canonical).hexdigest()
 
 
+def _canonical_root(root: Path) -> Path:
+    """Resolve symlinks in the *parent* path only.
+
+    macOS puts temporary directories under /var, which is a symlink to
+    /private/var.  Walking ``/var`` with O_NOFOLLOW would reject every audit
+    rooted in a tempdir.  Resolving the parent keeps the final component intact,
+    so a symlink at the evidence root itself is still rejected.
+    """
+    if root.parent == root:
+        return root
+    return Path(os.path.realpath(root.parent)) / root.name
+
+
 def _directory_descriptor(root: Path) -> int:
     descriptor = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
     try:
@@ -126,7 +139,9 @@ def audit_provenance(
     Files are mandatory for archives and optional for a metadata-only Git audit.
     Git file hashes, when supplied, do not prove membership in the commit tree.
     """
-    root_path = Path(os.path.abspath(os.path.expanduser(os.fspath(root))))
+    root_path = _canonical_root(
+        Path(os.path.abspath(os.path.expanduser(os.fspath(root))))
+    )
     report: dict[str, Any] = {
         "schema": REPORT_SCHEMA,
         "generated_at": datetime.now(timezone.utc).isoformat(),

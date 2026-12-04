@@ -51,6 +51,10 @@ jobs:
             electron: desktop/node_modules/electron/dist/electron.exe
     runs-on: ${{ matrix.runner }}
     steps:
+      - name: Enable Windows long paths before checkout
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v4
         with:
           path: q-one-life

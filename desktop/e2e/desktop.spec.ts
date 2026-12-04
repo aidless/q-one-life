@@ -50,6 +50,7 @@ async function launchDesktop(profile: string): Promise<Launch> {
       appDirectory,
       `--user-data-dir=${profile}`,
       "--disable-gpu",
+      ...(process.platform === "linux" ? ["--no-sandbox"] : []),
       "--disable-features=CalculateNativeWinOcclusion",
       "--enable-logging=stderr",
     ],
