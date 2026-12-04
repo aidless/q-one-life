@@ -228,7 +228,13 @@ test("consumer onboarding, action, review, encrypted backup, restore, and relaun
         .filter((name) => name.endsWith(".qonebackup"))
         .sort();
       if (!files.length) throw new Error("persistent backup did not create a file");
-      restoreSource = path.join(backupDirectory, files[files.length - 1]);
+      // Auto-backup can overwrite the dated file after the disposable goal is
+      // created. Freeze the pre-goal bytes under a unique name first.
+      restoreSource = path.join(parent, "restore-source.qonebackup");
+      await fs.copyFile(
+        path.join(backupDirectory, files[files.length - 1]),
+        restoreSource,
+      );
     }
 
     await page.locator('[data-route="goals"]').click();
