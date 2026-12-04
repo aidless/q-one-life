@@ -92,7 +92,7 @@ class ResearchPortfolioTests(unittest.TestCase):
         duplicate = next(
             record
             for record in portfolio["candidates"]
-            if record["root"].endswith("/backups")
+            if Path(record["root"]).name == "backups"
         )
         self.assertTrue(duplicate["exact_duplicate"])
         self.assertEqual(
