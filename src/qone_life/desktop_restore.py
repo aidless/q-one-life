@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import time
+import traceback
 from pathlib import Path
 
 from .backup import apply_pending, validate_backup
@@ -89,7 +90,12 @@ def restore_stdin(data_dir: str, *, replace: bool, stream) -> dict:
     当目标目录已有数据且未显式允许替换时拒绝执行。
     """
     directory = Path(data_dir).expanduser().resolve()
+    # Windows 的文本 stdin 默认用 ANSI 代码页，备份里的 UTF-8 会直接解码失败。
+    # 统一从底层字节流读取，保证跨平台行为一致。
+    stream = getattr(stream, "buffer", stream)
     payload = stream.read()
+    if isinstance(payload, str):
+        payload = payload.encode("utf-8")
     if not payload:
         raise ValueError("恢复数据为空")
     if len(payload) > 64 * 1024 * 1024:
@@ -156,5 +162,6 @@ def main(argv: list[str] | None = None, *, stdin=None) -> int:
         print(json.dumps(result, ensure_ascii=False), flush=True)
         return 0
     except Exception as exc:  # noqa: BLE001 - CLI 顶层兜底：任何异常须转成 JSON 错误并返回非零
+        traceback.print_exc()
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False), flush=True)
         return 2
