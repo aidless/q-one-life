@@ -254,14 +254,6 @@ test("consumer onboarding, action, review, encrypted backup, restore, and relaun
     await page.locator('#restore-key-form button[type="submit"]').click();
     await expect(page.locator(".today-intro")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Ship a small desktop release").first()).toBeVisible();
-    const restoreLog = await app.evaluate(async ({ app }) => {
-      const fs = await import("node:fs/promises");
-      const path = await import("node:path");
-      return fs
-        .readFile(path.join(app.getPath("userData"), "restore-error.log"), "utf8")
-        .catch(() => "");
-    });
-    if (restoreLog) console.log(`restore-error: ${restoreLog}`);
     await expect(page.getByText("Post-backup disposable goal")).toHaveCount(0);
 
     await app.close();
