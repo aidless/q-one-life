@@ -163,5 +163,11 @@ def main(argv: list[str] | None = None, *, stdin=None) -> int:
         return 0
     except Exception as exc:  # noqa: BLE001 - CLI 顶层兜底：任何异常须转成 JSON 错误并返回非零
         traceback.print_exc()
-        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False), flush=True)
+        print(
+            json.dumps(
+                {"ok": False, "error": str(exc), "traceback": traceback.format_exc()},
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
         return 2
