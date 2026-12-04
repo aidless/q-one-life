@@ -1104,7 +1104,19 @@ function registerIpc(): void {
     previous?.stop();
     await previous?.waitForExit();
     try {
-      const result = await runMaintenanceRestore(raw);
+      // Windows can keep the old SQLite handle for a moment after the sidecar
+      // exits; retry the replace instead of surfacing a spurious failure.
+      let result: Record<string, unknown> | undefined;
+      let lastError: unknown;
+      for (let attempt = 0; attempt < 4 && !result; attempt += 1) {
+        try {
+          result = await runMaintenanceRestore(raw);
+        } catch (error) {
+          lastError = error;
+          await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+        }
+      }
+      if (!result) throw lastError;
       const ready = await startSidecar(dataDirectory!);
       if (mainWindow) await mainWindow.loadURL(`http://127.0.0.1:${ready.port}`);
       pendingRestorePath = undefined;
