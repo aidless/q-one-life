@@ -54,6 +54,17 @@ def _canonical_root(root: Path) -> Path:
 
 
 def _directory_descriptor(root: Path) -> int:
+    if os.name == "nt":
+        # Windows has no openat/O_NOFOLLOW. Validate every component with
+        # lstat instead; the caller closes only a real descriptor.
+        current = Path(root.anchor)
+        for component in root.parts[1:]:
+            current /= component
+            if current.is_symlink():
+                raise OSError(f"symlink component: {current}")
+        if not root.is_dir():
+            raise OSError(f"not a directory: {root}")
+        return -1
     descriptor = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
     try:
         for component in root.parts[1:]:
@@ -69,7 +80,7 @@ def _directory_descriptor(root: Path) -> int:
         raise
 
 
-def _file_sha256(root_descriptor: int, relative: str) -> str:
+def _file_sha256(root_descriptor: int, relative: str, root: Path) -> str:
     if (
         not isinstance(relative, str) or not relative
         or "\\" in relative or ":" in relative or "\0" in relative
@@ -77,6 +88,25 @@ def _file_sha256(root_descriptor: int, relative: str) -> str:
     ):
         raise ValueError("file path must be a canonical relative POSIX path")
     components = relative.split("/")
+    if os.name == "nt":
+        current = root
+        for component in components[:-1]:
+            current /= component
+            if current.is_symlink() or not current.is_dir():
+                raise ValueError("manifest path must not traverse symlinks")
+        target = current / components[-1]
+        if target.is_symlink():
+            raise ValueError("manifest entries must not be symlinks")
+        file_descriptor = os.open(
+            target, os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        )
+        with os.fdopen(file_descriptor, "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ValueError("manifest entries must be regular files")
+            digest = hashlib.sha256()
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
     descriptor = os.dup(root_descriptor)
     try:
         for component in components[:-1]:
@@ -266,7 +296,7 @@ def audit_provenance(
                     ):
                         raise ValueError("invalid or duplicate path/SHA-256 entry")
                     seen.add(relative)
-                    actual = _file_sha256(root_descriptor, relative)
+                    actual = _file_sha256(root_descriptor, relative, root_path)
                     entry.update(
                         path=relative, sha256=actual, expected_sha256=expected,
                         passed=actual == expected,
@@ -276,7 +306,8 @@ def audit_provenance(
                 report["files_verified"].append(entry)
                 check(f"file:{index}", entry["passed"], entry.get("error", "file SHA-256 comparison"))
     finally:
-        os.close(root_descriptor)
+        if root_descriptor >= 0:
+            os.close(root_descriptor)
     report["status"] = "failed" if report["failed"] else "passed"
     return report
 
