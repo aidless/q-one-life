@@ -83,7 +83,7 @@ class ResearchPortfolioTests(unittest.TestCase):
         canonical_record = next(
             record
             for record in portfolio["projects"]
-            if record["root"].endswith("/canonical")
+            if Path(record["root"]).name == "canonical"
         )
         self.assertEqual(canonical_record["title"], "Evidence-Gated Research")
         self.assertEqual(canonical_record["status"], "active")

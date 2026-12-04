@@ -159,6 +159,8 @@ class ProvenanceAuditTests(unittest.TestCase):
         self.assertEqual(self.audit()["status"], "failed")
         self.manifest["files"].pop()
         self.payload.unlink()
+        if not hasattr(os, "mkfifo"):
+            self.skipTest("FIFOs are not available on Windows")
         os.mkfifo(self.payload)
         self.assertEqual(self.audit()["status"], "failed")
 

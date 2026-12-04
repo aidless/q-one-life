@@ -233,7 +233,7 @@ def apply_pending(directory, repository, ledger):
             chunks.append(json.dumps(e, ensure_ascii=False) + "\n")
         temporary.write_text("".join(chunks))
         temporary.chmod(0o600)
-        with temporary.open("rb") as handle:
+        with temporary.open("rb+") as handle:
             os.fsync(handle.fileno())
         os.replace(temporary, ledger.path)
 

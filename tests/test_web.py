@@ -1,6 +1,7 @@
 """Application acceptance with an explicitly injected model fixture, never a live-model claim."""
 import copy
 import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -115,7 +116,8 @@ class WebTests(unittest.TestCase):
         self.assertTrue(settings["cloud_key_set"])
         for path in ("bootstrap", "settings", "backup", "export"):
             self.assertNotIn("secret-unique", self.client.get("/api/" + path).text)
-        self.assertEqual((Path(self.temp.name) / "settings.json").stat().st_mode & 0o777, 0o600)
+        if os.name != "nt":
+            self.assertEqual((Path(self.temp.name) / "settings.json").stat().st_mode & 0o777, 0o600)
         self.post("settings", {"cloud_key": ""})
         self.assertTrue(self.bootstrap()["settings"]["cloud_key_set"])
 
