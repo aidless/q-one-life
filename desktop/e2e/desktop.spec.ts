@@ -145,6 +145,7 @@ test("consumer onboarding, action, review, encrypted backup, restore, and relaun
   let launched = await launchDesktop(profile);
   let { app, page } = launched;
   let recoveryKey = "";
+  let restoreSource = manualBackup;
   let closeAgain = true;
 
   try {
@@ -222,6 +223,13 @@ test("consumer onboarding, action, review, encrypted backup, restore, and relaun
     await expect(page.locator("#consumer-dialog .recovery-qr svg")).toBeVisible();
     const savedRecoveryKey = await backupKeyField.inputValue();
     await page.locator('[data-action="close-dialog"]').click();
+    if (backupStatus.persistent) {
+      const files = (await fs.readdir(backupDirectory))
+        .filter((name) => name.endsWith(".qonebackup"))
+        .sort();
+      if (!files.length) throw new Error("persistent backup did not create a file");
+      restoreSource = path.join(backupDirectory, files[files.length - 1]);
+    }
 
     await page.locator('[data-route="goals"]').click();
     await page.locator('[data-action="show-goal-form"]').first().click();
@@ -233,7 +241,7 @@ test("consumer onboarding, action, review, encrypted backup, restore, and relaun
     await expect(page.getByText("Post-backup disposable goal")).toBeVisible();
 
     await page.locator('[data-route="settings"]').click();
-    await patchOpenDialog(app, manualBackup);
+    await patchOpenDialog(app, restoreSource);
     await patchRestoreConfirmation(app);
     await page.locator('[data-action="backup-inspect"]').click();
     await page.locator('#restore-key-form textarea[name="recovery_key"]').fill(savedRecoveryKey);
