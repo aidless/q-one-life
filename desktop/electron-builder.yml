@@ -5,6 +5,10 @@ icon: assets/icon.png
 directories:
   output: release
 afterPack: scripts/after-pack.cjs
+# 只保留中文与英文 locale（55 个 pak 共 7.8M，AppImage 实测见 notes/five-questions-2026-12-04.md）
+electronLanguages:
+  - zh-CN
+  - en-US
 files:
   - dist/**/*
   - package.json
