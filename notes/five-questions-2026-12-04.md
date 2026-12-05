@@ -76,6 +76,13 @@ Vulkan 预编译包解包 74 MB、AppImage **205.3 → 189.3 MiB（198,496,897 B
 实测 `getLlama({gpu:"auto"})` 在缺 Vulkan 时打印「falling back to using no GPU」并返回 `gpu:false`，
 不抛错。代价：Linux 失去 GPU 推理（内置模型 Qwen3-0.6B，CPU 足够；如要 GPU 恢复该行即可）。
 
+**Tauri 2 壳否证（`b3de112`）**：`desktop/experiments/tauri-shell/` 是能跑通的 Day-1 壳——
+sidecar 打包为 resource、Rust spawn 握手、窗口加载真实首启界面、fetch 注入 `x-qone-capability` 头都实测通过。
+但体积只从 189.3 MiB 降到 **96.77 MiB（101,472,760 B，−48.9%）**：壳二进制 12.6M vs Electron 224M，
+但 linuxdeploy 把 webkit2gtk（91M）+ JavaScriptCore（32M）+ icudata（30M）打进 AppImage，壳层 AppImage 仍有 79.82 MiB。
+不打包 WebKit 只省到 ~13 MiB，但 Tauri 2 要 webkit2gtk-4.1，Ubuntu 22.04 只有 4.0 → 兼容性代价。
+结论：**不重写**，以后别再把这当免费数量级收益；剩余体积杠杆是本地模型按需下载。
+
 **已修（主会话 2026-12-04，`d19248d`）**：`mkdir/chmod` 移入 `try`，`OSError` → `{"event":"error","code":"DATA_DIR_UNUSABLE"}` + exit 2；`tests/test_sidecar_data_dir.py` 钉住（回退 HEAD 版文件可复现 FAILED，恢复即 passed）。
 
 已读但未单测：`/api/desktop/*` 需 `x-qone-control`（`web.py:259-266`）、Origin 校验（`web.py:262`）、`/api/documents` 的 id 规范化（404 已覆盖穿越形态）。桌面端（Electron）未做独立探针：`desktop/` 无 node_modules，e2e 未跑（见未做清单）。
