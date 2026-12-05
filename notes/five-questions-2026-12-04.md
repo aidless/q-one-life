@@ -87,6 +87,16 @@ sidecar 打包为 resource、Rust spawn 握手、窗口加载真实首启界面�
 （解包 7.8M → 192K），AppImage **189.3 → 187.2 MiB（196,266,276 B，−2.1 MiB / −1.1%）**；
 累计从 248.0 MiB 到 187.2 MiB（−60.9 MiB / −24.5%）。
 
+**整包启动冒烟（`desktop/scripts/smoke-appimage.sh`）**：新脚本把 AppImage 交给
+`desktop/scripts/smoke.py` 的 `QONE_SMOKE_TEST` 协议跑真启动；本机无 FUSE 用
+`APPIMAGE_EXTRACT_AND_RUN=1`。实测旧 AppImage：`QONE_SMOKE_OK`，health 200
+（`"version":"0.8.0.dev0"`，storage local）；拿 `/bin/true` 冒充 AppImage 反证 exit 1。
+CI 已挂 Linux 专用步骤（`AppImage launch and capability smoke`）。
+**已知环境噪声**：本机 Chromium 报 `GPU process launch failed: error_code=1002`
+（旧 248.0 MiB 产物同样复现，与本次裁剪无关），应用回落软件渲染、界面正常。
+体积线到此收口：sidecar 48M 的 `_internal` 全是运行期依赖（cryptography 14M /
+libpython 8.7M / libcrypto 5.1M / pydantic_core 4.9M），无安全可删冗余。
+
 **已修（主会话 2026-12-04，`d19248d`）**：`mkdir/chmod` 移入 `try`，`OSError` → `{"event":"error","code":"DATA_DIR_UNUSABLE"}` + exit 2；`tests/test_sidecar_data_dir.py` 钉住（回退 HEAD 版文件可复现 FAILED，恢复即 passed）。
 
 已读但未单测：`/api/desktop/*` 需 `x-qone-control`（`web.py:259-266`）、Origin 校验（`web.py:262`）、`/api/documents` 的 id 规范化（404 已覆盖穿越形态）。桌面端（Electron）未做独立探针：`desktop/` 无 node_modules，e2e 未跑（见未做清单）。

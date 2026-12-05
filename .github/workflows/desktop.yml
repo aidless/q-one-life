@@ -235,6 +235,15 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: pnpm exec electron-builder --publish never
+      - name: AppImage launch and capability smoke
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: q-one-life
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          set -euo pipefail
+          xvfb-run -a desktop/scripts/smoke-appimage.sh desktop/release/*.AppImage
       - name: Packaged application launch and capability smoke
         shell: bash
         working-directory: q-one-life
