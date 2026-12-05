@@ -2,7 +2,10 @@ const { promises: fs } = require("node:fs");
 const path = require("node:path");
 
 const allowedBackends = {
-  linux: ["linux-x64", "linux-x64-vulkan"],
+  // Linux 只保留 CPU 后端：Vulkan 预编译包解包 74 MB（AppImage 实测省 16.0 MiB），
+  // 而内置本地模型固定为 Qwen3-0.6B（CPU 足够）；如需 Linux GPU 推理，
+  // 恢复 "linux-x64-vulkan" 重打包即可（实测见 notes/five-questions-2026-12-04.md）。
+  linux: ["linux-x64"],
   darwin: ["mac-arm64-metal"],
   win32: ["win-x64", "win-x64-vulkan"],
 };
