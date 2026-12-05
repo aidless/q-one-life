@@ -71,6 +71,11 @@
 sidecar **163M → 48M**，打包后 sidecar 目录 48M、`ready` 0.89s、`/api/bootstrap` 200；AppImage
 **248.0 MiB → 205.3 MiB（-42.7 MiB / -17.2%，260,090,494 → 215,304,208 B）**，从产物里解包复测 sidecar 仍 ready。
 
+**再进一步（`932a9f0`）**：Linux 只保留 CPU 后端（`desktop/scripts/after-pack.cjs`），
+Vulkan 预编译包解包 74 MB、AppImage **205.3 → 189.3 MiB（198,496,897 B）再省 16.0 MiB**；
+实测 `getLlama({gpu:"auto"})` 在缺 Vulkan 时打印「falling back to using no GPU」并返回 `gpu:false`，
+不抛错。代价：Linux 失去 GPU 推理（内置模型 Qwen3-0.6B，CPU 足够；如要 GPU 恢复该行即可）。
+
 **已修（主会话 2026-12-04，`d19248d`）**：`mkdir/chmod` 移入 `try`，`OSError` → `{"event":"error","code":"DATA_DIR_UNUSABLE"}` + exit 2；`tests/test_sidecar_data_dir.py` 钉住（回退 HEAD 版文件可复现 FAILED，恢复即 passed）。
 
 已读但未单测：`/api/desktop/*` 需 `x-qone-control`（`web.py:259-266`）、Origin 校验（`web.py:262`）、`/api/documents` 的 id 规范化（404 已覆盖穿越形态）。桌面端（Electron）未做独立探针：`desktop/` 无 node_modules，e2e 未跑（见未做清单）。
