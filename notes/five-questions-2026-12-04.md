@@ -83,6 +83,10 @@ sidecar 打包为 resource、Rust spawn 握手、窗口加载真实首启界面�
 不打包 WebKit 只省到 ~13 MiB，但 Tauri 2 要 webkit2gtk-4.1，Ubuntu 22.04 只有 4.0 → 兼容性代价。
 结论：**不重写**，以后别再把这当免费数量级收益；剩余体积杠杆是本地模型按需下载。
 
+**locale 裁剪（`1e2e732`）**：`electronLanguages: [zh-CN, en-US]`，55 个 locale pak 只留 2 个
+（解包 7.8M → 192K），AppImage **189.3 → 187.2 MiB（196,266,276 B，−2.1 MiB / −1.1%）**；
+累计从 248.0 MiB 到 187.2 MiB（−60.9 MiB / −24.5%）。
+
 **已修（主会话 2026-12-04，`d19248d`）**：`mkdir/chmod` 移入 `try`，`OSError` → `{"event":"error","code":"DATA_DIR_UNUSABLE"}` + exit 2；`tests/test_sidecar_data_dir.py` 钉住（回退 HEAD 版文件可复现 FAILED，恢复即 passed）。
 
 已读但未单测：`/api/desktop/*` 需 `x-qone-control`（`web.py:259-266`）、Origin 校验（`web.py:262`）、`/api/documents` 的 id 规范化（404 已覆盖穿越形态）。桌面端（Electron）未做独立探针：`desktop/` 无 node_modules，e2e 未跑（见未做清单）。
