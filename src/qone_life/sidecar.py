@@ -120,11 +120,26 @@ def main(argv: list[str] | None = None, *, stdin=None, stdout=None) -> int:
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
 
-    # 准备数据目录并收紧权限。
+    # 准备数据目录并收紧权限。失败必须走结构化错误事件：
+    # 裸 traceback 会让桌面端只看到「sidecar 没起来」，拿不到可展示的错误码。
     data_dir = Path(args.data_dir).expanduser().resolve()
-    data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if os.name != "nt":
-        os.chmod(data_dir, 0o700)
+    try:
+        data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if os.name != "nt":
+            os.chmod(data_dir, 0o700)
+    except OSError as exc:
+        print(
+            json.dumps(
+                {
+                    "event": "error",
+                    "code": "DATA_DIR_UNUSABLE",
+                    "message": str(exc),
+                }
+            ),
+            file=stdout,
+            flush=True,
+        )
+        return 2
 
     try:
         handshake = _read_handshake(stdin)
