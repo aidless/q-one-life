@@ -67,6 +67,10 @@
 
 **唯一真缺陷**：`--data-dir` 指向「已存在的普通文件」或「不可创建的父目录」时，`mkdir` 在 `try` 之外（`src/qone_life/sidecar.py:125`），不走 `{"event":"error",...}` 协议，直接抛 traceback + PyInstaller 崩栈。GUI 侧只能看到「sidecar 没起来」，拿不到可展示的错误码——这与该文件其余 6 处错误都用结构化事件不一致。
 
+**打包落地（2026-12-04，`8bd45e3`）**：`desktop/sidecar.spec` 的 `excludes` 增加 `numpy`/`scipy`，本机实测
+sidecar **163M → 48M**，打包后 sidecar 目录 48M、`ready` 0.89s、`/api/bootstrap` 200；AppImage
+**248.0 MiB → 205.3 MiB（-42.7 MiB / -17.2%，260,090,494 → 215,304,208 B）**，从产物里解包复测 sidecar 仍 ready。
+
 **已修（主会话 2026-12-04，`d19248d`）**：`mkdir/chmod` 移入 `try`，`OSError` → `{"event":"error","code":"DATA_DIR_UNUSABLE"}` + exit 2；`tests/test_sidecar_data_dir.py` 钉住（回退 HEAD 版文件可复现 FAILED，恢复即 passed）。
 
 已读但未单测：`/api/desktop/*` 需 `x-qone-control`（`web.py:259-266`）、Origin 校验（`web.py:262`）、`/api/documents` 的 id 规范化（404 已覆盖穿越形态）。桌面端（Electron）未做独立探针：`desktop/` 无 node_modules，e2e 未跑（见未做清单）。
@@ -103,5 +107,5 @@
 
 - **未测量**：①desktop 端 e2e（`desktop/` 无 node_modules，`pnpm install`+electron 下载 >10 分钟，按约束跳过）；②CI 全量 pytest（12 模块缺 `qone_agent`/`qone_core`，装 git 依赖超时）；③重新打包后的压缩体积（`appimagetool` 重打包 >10 分钟，故 110 MB 只报「解包口径」，不折算压缩后 MB）；④模型哈希 0.52 s 为吞吐外推，非本机实测。
 - **观测（勿动）**：`git status` 有 7 项他人/并发改动（`research/pilot-agent-behavior-regression/.../main.{aux,log,pdf,tex}`、新增 `main.fdb_latexmk`/`.fls`、他人 `.github/workflows/pr-checks.yml.bak-20261205T023706Z-before-desoft`）。
-- **建议下一步**：在 `sidecar.spec` 的 `collect_submodules` 后加 excludes（scipy、numpy）重建一次 AppImage，实测压缩后收益；补 `desktop/` 依赖后跑 e2e 覆盖「sidecar 启动失败」路径。
+- **建议下一步**：补 `desktop/` 依赖后跑 e2e 覆盖「sidecar 启动失败」路径；`desktop/` 仍有 12 个收集错误的开发依赖路径（缺 dev venv），可在 Makefile eval 目标 fail-fast（见打磨 2）。
 - **清理**：`/tmp/qone-perf`（595 MB 解包树 + 两个 sidecar 副本）为本次取证临时物，可删。
