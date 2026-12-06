@@ -15,4 +15,8 @@ jobs:
           python-version: "3.11"
 # ci-hardening v2-desoft
       - name: Syntax check (compileall, blocking)
-        run: python -m compileall -q .
+        run: |
+          # CI 检出里没有 .gitignore 掉的文件；node_modules 由 npm install 生成，
+          # 里面可能有 vendored Python 2 脚本（study-buddy 的 node-pty/winpty/ship.py）。
+          # 语法检查只针对本仓自己的源码，不针对第三方依赖。
+          python -m compileall -q -x '(^|/)(node_modules|\.venv|venv|__pycache__|dist|build|target|site-packages)(/|$)' .
