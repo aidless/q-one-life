@@ -81,7 +81,7 @@ jobs:
         shell: bash
         run: python q-one-life/desktop/scripts/verify_source_baseline.py --workspace "$GITHUB_WORKSPACE"
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
         with:
           version: "12.8.1"
       - uses: actions/setup-node@v4
@@ -165,7 +165,7 @@ jobs:
         working-directory: q-one-life/desktop
         run: pnpm test
       - name: Restore pinned E2E model
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: ${{ runner.temp }}/qone-e2e-model
           key: ${{ matrix.platform }}-qwen3-model-v1
@@ -291,7 +291,7 @@ jobs:
             exit 1
           fi
       - name: Upload native installer and release evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: q-one-desktop-${{ runner.os }}-${{ matrix.arch }}-unsigned-internal
           path: |
