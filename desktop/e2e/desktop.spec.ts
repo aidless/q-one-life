@@ -358,6 +358,18 @@ test("built-in local model produces a grounded sidecar recommendation", async ()
               provider: planner.provider,
               status: planner.status,
               itemCount: planner.items?.length ?? 0,
+              // Expose only a fixed category for the synthetic profile, never the model output.
+              failure: planner.error
+                ? String(planner.error).includes("候选") || String(planner.error).includes("引用")
+                  ? "candidate"
+                  : String(planner.error).includes("时长")
+                    ? "duration"
+                    : String(planner.error).includes("JSON")
+                      ? "json"
+                      : String(planner.error).includes("连接")
+                        ? "connection"
+                        : "other"
+                : null,
             };
           }),
         { timeout: 300_000, intervals: [1_000, 2_000, 5_000] },

@@ -14,7 +14,7 @@ from qone_agent.runtime import ProviderError, RunResult
 from qone_core.ledger import Ledger
 
 from qone_life.backup import LEGACY_TABLES
-from qone_life.plan_runtime import PlanResult, generate_plan, validate_plan
+from qone_life.plan_runtime import PlanResult, generate_plan, local_plan_schema, validate_plan
 from qone_life.planner import Planner
 from qone_life.repository import Repository
 from qone_life.web import DEFAULTS, create_app
@@ -189,6 +189,19 @@ class PlannerTests(unittest.TestCase):
             )
         self.assertEqual(len(calls), 1)
 
+    def test_local_schema_is_scoped_to_each_candidate_set(self):
+        first = local_plan_schema({"candidates": [{"id": "goal:a"}]})
+        second = local_plan_schema({"candidates": [{"id": f"task:{i}"} for i in range(4)]})
+        for schema, limit, ids in (
+            (first, 1, ["goal:a"]),
+            (second, 3, [f"task:{i}" for i in range(4)]),
+        ):
+            rows = schema["properties"]["items"]
+            self.assertEqual(rows["maxItems"], limit)
+            self.assertEqual(rows["items"]["properties"]["candidate_id"], {"enum": ids})
+        with self.assertRaises(ProviderError):
+            local_plan_schema({"candidates": []})
+
     def test_builtin_local_model_contract_uses_loopback_bearer_and_json_schema(self):
         self.repo.goal(GOAL)
         snapshot = self.planner.snapshot()
@@ -205,6 +218,7 @@ class PlannerTests(unittest.TestCase):
                 "qone_action_plan",
             )
             self.assertFalse(body["response_format"]["json_schema"]["strict"] is False)
+            self.assertEqual(body["response_format"]["json_schema"]["schema"], local_plan_schema(snapshot))
             context = json.loads(body["messages"][1]["content"])
             self.assertNotIn("local_token", context)
             return httpx.Response(
