@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import time
+from copy import deepcopy
 from dataclasses import dataclass, field
 
 import httpx
@@ -132,6 +133,18 @@ PLAN_SCHEMA = {
 }
 
 
+def local_plan_schema(snapshot):
+    """Constrain generation to the current request without mutating the shared schema."""
+    ids = list(dict.fromkeys(candidate["id"] for candidate in snapshot["candidates"]))
+    if not ids:
+        raise ProviderError("没有可用的推荐候选")
+    schema = deepcopy(PLAN_SCHEMA)
+    rows = schema["properties"]["items"]
+    rows["maxItems"] = min(rows["maxItems"], len(ids))
+    rows["items"]["properties"]["candidate_id"] = {"enum": ids}
+    return schema
+
+
 def model_context(snapshot):
     """构造给模型的上下文：保留有限的事实，去掉会诱发照抄的规则套话。"""
     candidates = []
@@ -179,7 +192,7 @@ def generate_plan(snapshot, config, *, transport=None):
                             "json_schema": {
                                 "name": "qone_action_plan",
                                 "strict": True,
-                                "schema": PLAN_SCHEMA,
+                                "schema": local_plan_schema(snapshot),
                             },
                         },
                     },
