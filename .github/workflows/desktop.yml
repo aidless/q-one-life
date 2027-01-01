@@ -59,15 +59,15 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: git config --global core.longpaths true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: q-one-life
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: aidless/q-one-core
           ref: b1f41dea59eb9d26b66e812f3fc167b83c23d7cf
           path: q-one-core
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: aidless/q-one-agent
           ref: 79a951ac4e4f77239a227cfe28ffdc0fb30bc19f
@@ -78,7 +78,7 @@ jobs:
           workspace="$(cygpath -u "$GITHUB_WORKSPACE" 2>/dev/null || printf '%s' "$GITHUB_WORKSPACE")"
           git -C q-one-agent apply \
             "$workspace/q-one-life/desktop/patches/q-one-agent-local-provider.patch"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Verify fixed source baseline and integration patch
@@ -120,7 +120,7 @@ jobs:
           set -euo pipefail
           "$QONE_TEST_PYTHON" -m pip install \
             fastapi==0.115.6 \
-            uvicorn==0.34.0 \
+            uvicorn==0.54.0 \
             httpx==0.28.1 \
             portalocker==4.4.1 \
             cryptography==50.0.2 \
@@ -138,7 +138,7 @@ jobs:
           set -euo pipefail
           "$QONE_BUILD_PYTHON" -m pip install \
             fastapi==0.115.6 \
-            uvicorn==0.34.0 \
+            uvicorn==0.54.0 \
             httpx==0.28.1 \
             portalocker==4.4.1 \
             cryptography==50.0.2 \
@@ -169,7 +169,7 @@ jobs:
         working-directory: q-one-life/desktop
         run: pnpm test
       - name: Restore pinned E2E model
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ${{ runner.temp }}/qone-e2e-model
           key: ${{ matrix.platform }}-qwen3-model-v1
@@ -295,7 +295,7 @@ jobs:
             exit 1
           fi
       - name: Upload native installer and release evidence
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: q-one-desktop-${{ runner.os }}-${{ matrix.arch }}-unsigned-internal
           path: |
