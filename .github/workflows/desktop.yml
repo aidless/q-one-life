@@ -119,7 +119,7 @@ jobs:
         run: |
           set -euo pipefail
           "$QONE_TEST_PYTHON" -m pip install \
-            fastapi==0.115.6 \
+            fastapi==0.162.5 \
             uvicorn==0.54.0 \
             httpx==0.28.1 \
             portalocker==4.4.2 \
@@ -137,7 +137,7 @@ jobs:
         run: |
           set -euo pipefail
           "$QONE_BUILD_PYTHON" -m pip install \
-            fastapi==0.115.6 \
+            fastapi==0.162.5 \
             uvicorn==0.54.0 \
             httpx==0.28.1 \
             portalocker==4.4.2 \
