@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
-from typing import Callable
+from collections.abc import Callable
 
 DEFAULT_URL = "http://127.0.0.1:3425/v1/chat/completions"
 DEFAULT_MODEL = "group/auto-gpt-6"

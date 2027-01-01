@@ -82,7 +82,8 @@ v0.4 首页以一个优先行动为中心：具体第一步、完成标准、可
 测试与证据均从仓库内的实际文件/命令重算，不依赖记忆：
 
 ```bash
-# 1) 应用 + 研究工厂 pytest 套件（实测基线：199 passed + 22 subtests）
+# 1) 应用 + 研究工厂 pytest 套件（pytest 不在基础依赖里，先 pip install -e ".[dev]"；
+#    实测基线：381 passed + 40 subtests，2026-12-11 干净 venv）
 python3 -m pytest tests/ -q
 
 # 2) 若用项目运行环境
@@ -101,8 +102,8 @@ python3 scripts/build_resume_evidence.py --help
 
 > 数字说明：README「当前证据」表中的 pytest 计数（178+32）来自
 > `artifacts/resume-kit/evidence.json`（干净目录运行的固件快照）；本机重新运行
-> `python3 -m pytest tests/ -q` 会得到当前源码的计数（2026-11-01 实测 199 passed
-> + 22 subtests）。两者都是真实运行输出，差异来自源码在快照之后的演进。
+> `python3 -m pytest tests/ -q` 会得到当前源码的计数（2026-12-11 实测 381 passed
+> + 40 subtests，需先 `pip install -e ".[dev]"` 或跑 `scripts/setup.sh` 装 pytest）。两者都是真实运行输出，差异来自源码在快照之后的演进。
 
 ## 自动推荐怎样工作
 

@@ -44,6 +44,7 @@ test("capture the verified consumer demo storyboard", async () => {
       appDirectory,
       `--user-data-dir=${profile}`,
       "--disable-gpu",
+      ...(process.platform === "linux" ? ["--no-sandbox"] : []),
       "--disable-features=CalculateNativeWinOcclusion",
     ],
     env: {

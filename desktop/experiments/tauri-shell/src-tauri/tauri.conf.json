@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "QOne",
+  "version": "0.8.0",
+  "identifier": "com.qone.desktop",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "appimage"
+    ],
+    "icon": [
+      "icons/icon.png"
+    ],
+    "resources": {
+      "sidecar/qone-life-sidecar": "sidecar/qone-life-sidecar"
+    }
+  }
+}

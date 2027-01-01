@@ -123,7 +123,7 @@ def render_draft(
         rf"Falsification condition: {falsification}.",
         r"\section{Results}",
     ]
-    for claim, text in zip(claims, rendered_claims):
+    for claim, text in zip(claims, rendered_claims, strict=False):
         body.append(rf"\paragraph{{{claim.get('claim_id', '?')}.}} {text}")
     body.extend([
         r"\section{Limitations}",

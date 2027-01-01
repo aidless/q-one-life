@@ -161,7 +161,7 @@ def _check_sr(manuscript: str | None, ledger: str | None) -> dict[str, Any]:
     counts = _ledger_counts(ledger)
     if counts["blocked"] == 0:
         return _finding("SR", PASS, "no blocked claims to report")
-    if re.search(r"\b(limitations?|threats to validity)\b", manuscript, re.I):
+    if re.search(r"\b(limitations?|threats to validity)\b", manuscript, re.IGNORECASE):
         return _finding(
             "SR", PASS,
             f"{counts['blocked']} blocked claims disclosed in a limitations section",
