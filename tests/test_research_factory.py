@@ -31,6 +31,10 @@ class ResearchFactoryTests(unittest.TestCase):
                 ["git", "-C", str(repo), "config", "user.name", "Q-One Test"],
                 check=True,
             )
+            subprocess.run(
+                ["git", "-C", str(repo), "config", "core.autocrlf", "false"],
+                check=True,
+            )
             paper = repo / "paper"
             paper.mkdir()
             manuscript = paper / "main.tex"

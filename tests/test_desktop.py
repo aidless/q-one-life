@@ -288,7 +288,7 @@ class DesktopBoundaryTests(unittest.TestCase):
     @unittest.skipUnless(hasattr(urllib.request, "urlopen"), "urllib unavailable")
     def test_sidecar_handshake_and_single_instance_lock(self):
         capability = "s" * 64
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             process = subprocess.Popen(
                 [sys.executable, "-m", "qone_life.sidecar", "--data-dir", folder],
                 stdin=subprocess.PIPE,
@@ -316,7 +316,12 @@ class DesktopBoundaryTests(unittest.TestCase):
             ready = json.loads(line)
             self.assertEqual(ready["event"], "ready")
             self.assertGreater(ready["port"], 0)
-            self.assertEqual(ready["pid"], process.pid)
+            if os.name == "nt":
+                # The venv launcher may hand off to a child interpreter, so
+                # Popen.pid can differ from the sidecar's own pid.
+                self.assertGreater(ready["pid"], 0)
+            else:
+                self.assertEqual(ready["pid"], process.pid)
 
             url = f"http://127.0.0.1:{ready['port']}/api/health"
             with self.assertRaises(urllib.error.HTTPError) as denied:

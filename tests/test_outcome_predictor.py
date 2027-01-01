@@ -8,7 +8,6 @@ from qone_life.research_factory.outcome_predictor import (
     write_screen_report,
 )
 
-
 PLANS = [
     {"plan_id": "p1", "lr": 1e-3},
     {"plan_id": "p2", "lr": 1e-4},

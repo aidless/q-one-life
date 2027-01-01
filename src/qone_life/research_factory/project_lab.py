@@ -155,10 +155,10 @@ def parse_project(
     for required in required_files:
         if required not in files:
             raise CodeLabError(f"missing required project file: {required}")
-    if "def run(data: dict) -> dict" not in files["src/core.py"].replace("'", '"'):
-        # Accept either quote style; the exact signature is checked at execution.
-        if "def run(data) -> dict" not in files["src/core.py"]:
-            raise CodeLabError("src/core.py must define run(data) -> dict")
+    core = files["src/core.py"].replace("'", '"')
+    # Accept either quote style; the exact signature is checked at execution.
+    if "def run(data: dict) -> dict" not in core and "def run(data) -> dict" not in core:
+        raise CodeLabError("src/core.py must define run(data) -> dict")
     return files
 
 
@@ -189,7 +189,7 @@ def generate_project(
         except CodeLabError as exc:
             last_error = exc
             if attempt == attempts:
-                raise last_error
+                raise last_error from exc
     manifest = "\n".join(f"{path}\t{_sha256_text(content)}" for path, content in sorted(files.items()))
     return {"schema": PROJECT_LAB_SCHEMA, "task": task.strip(), "profile": profile,
             "required_files": list(required_files), "attempts_used": attempt,
@@ -281,9 +281,19 @@ def verify_project(
     with tempfile.TemporaryDirectory(prefix="qone-project-lab-") as temporary:
         root = Path(temporary) / "project"
         build_project(files, root, hidden_tests)
+        passthrough = {"PATH", "LANG", "LC_ALL", "PYTHONHASHSEED", "HOME"}
+        if os.name == "nt":
+            # CreateProcess and the pytest child need the Windows system
+            # variables (SYSTEMROOT especially) that a bare POSIX-style
+            # environment would drop.
+            passthrough.update({
+                "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE",
+                "COMSPEC", "PATHEXT", "NUMBER_OF_PROCESSORS",
+                "PROCESSOR_ARCHITECTURE",
+            })
         environment = {
             name: value for name, value in os.environ.items()
-            if name in {"PATH", "LANG", "LC_ALL", "PYTHONHASHSEED", "HOME"}
+            if name in passthrough
         }
         environment["PYTHONHASHSEED"] = "0"
         environment["HOME"] = str(root)

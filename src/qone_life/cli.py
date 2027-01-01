@@ -21,6 +21,10 @@ from .rebuttal_loop import RebuttalError, build_rebuttal_plan, write_rebuttal_pl
 from .redaction import export_observations
 from .research_factory.autopilot import AutopilotError
 from .research_factory.code_lab import CodeLabError, execute_code, generate_code, run_hidden_tests
+from .research_factory.direction_diversity import DiversityError
+from .research_factory.environment_manifest import EnvironmentError
+from .research_factory.meta_review import MetaReviewError
+from .research_factory.outcome_predictor import PredictorError
 from .research_factory.project_lab import (
     build_project,
     generate_project,
@@ -28,10 +32,6 @@ from .research_factory.project_lab import (
     package_project,
     verify_project,
 )
-from .research_factory.direction_diversity import DiversityError
-from .research_factory.environment_manifest import EnvironmentError
-from .research_factory.meta_review import MetaReviewError
-from .research_factory.outcome_predictor import PredictorError
 from .research_factory.research_integrity import IntegrityError
 from .research_factory.review_rubric import ReviewRubricError
 from .research_factory.rubric_calibration import CalibrationError

@@ -50,6 +50,7 @@ async function launchDesktop(profile: string): Promise<Launch> {
       appDirectory,
       `--user-data-dir=${profile}`,
       "--disable-gpu",
+      ...(process.platform === "linux" ? ["--no-sandbox"] : []),
       "--disable-features=CalculateNativeWinOcclusion",
       "--enable-logging=stderr",
     ],
@@ -144,6 +145,7 @@ test("consumer onboarding, action, review, encrypted backup, restore, and relaun
   let launched = await launchDesktop(profile);
   let { app, page } = launched;
   let recoveryKey = "";
+  let restoreSource = manualBackup;
   let closeAgain = true;
 
   try {
@@ -221,6 +223,19 @@ test("consumer onboarding, action, review, encrypted backup, restore, and relaun
     await expect(page.locator("#consumer-dialog .recovery-qr svg")).toBeVisible();
     const savedRecoveryKey = await backupKeyField.inputValue();
     await page.locator('[data-action="close-dialog"]').click();
+    if (backupStatus.persistent) {
+      const files = (await fs.readdir(backupDirectory))
+        .filter((name) => name.endsWith(".qonebackup"))
+        .sort();
+      if (!files.length) throw new Error("persistent backup did not create a file");
+      // Auto-backup can overwrite the dated file after the disposable goal is
+      // created. Freeze the pre-goal bytes under a unique name first.
+      restoreSource = path.join(parent, "restore-source.qonebackup");
+      await fs.copyFile(
+        path.join(backupDirectory, files[files.length - 1]),
+        restoreSource,
+      );
+    }
 
     await page.locator('[data-route="goals"]').click();
     await page.locator('[data-action="show-goal-form"]').first().click();
@@ -232,13 +247,18 @@ test("consumer onboarding, action, review, encrypted backup, restore, and relaun
     await expect(page.getByText("Post-backup disposable goal")).toBeVisible();
 
     await page.locator('[data-route="settings"]').click();
-    await patchOpenDialog(app, manualBackup);
+    await patchOpenDialog(app, restoreSource);
     await patchRestoreConfirmation(app);
     await page.locator('[data-action="backup-inspect"]').click();
     await page.locator('#restore-key-form textarea[name="recovery_key"]').fill(savedRecoveryKey);
     await page.locator('#restore-key-form button[type="submit"]').click();
     await expect(page.locator(".today-intro")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Ship a small desktop release").first()).toBeVisible();
+    const userData = await app.evaluate(({ app }) => app.getPath("userData"));
+    const restoreLog = await fs
+      .readFile(path.join(userData, "restore-error.log"), "utf8")
+      .catch(() => "");
+    if (restoreLog) console.log(`restore-error: ${restoreLog}`);
     await expect(page.getByText("Post-backup disposable goal")).toHaveCount(0);
 
     await app.close();

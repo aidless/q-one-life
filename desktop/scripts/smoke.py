@@ -49,6 +49,7 @@ def main() -> int:
                 f"--user-data-dir={profile}",
                 "--enable-logging=stderr",
                 "--disable-gpu",
+                *(["--no-sandbox"] if sys.platform.startswith("linux") else []),
             ]
         )
         try:

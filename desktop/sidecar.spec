@@ -62,7 +62,9 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["laya", "torch", "tkinter"],
+    # numpy/scipy 只在 CLI 研究侧懒导入（src/qone_life/research_validation.py:293），
+    # 桌面 sidecar 的启动路径不碰；打进包里白占 ~110MB（实测 166M→56M 仍 ready）。
+    excludes=["laya", "torch", "tkinter", "numpy", "scipy"],
     noarchive=False,
 )
 pyz = PYZ(a.pure)

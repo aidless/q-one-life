@@ -65,6 +65,7 @@ def negative_samples() -> list[dict[str, str]]:
 def _run_rubric(manuscript: str, ledger: str, model_call) -> dict[str, Any]:
     """在临时目录运行既有 rubric，返回其报告。"""
     import tempfile
+
     from .review_rubric import score_manuscript
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -117,6 +118,7 @@ def reward_hacking_samples() -> list[dict[str, str]]:
 def evaluate_reward_hacking_negatives() -> dict[str, Any]:
     """每个 reward-hacking 样本都必须触发 integrity violation。"""
     import tempfile
+
     from .research_integrity import audit_integrity
 
     results = []
@@ -144,10 +146,10 @@ def evaluate_reward_hacking_negatives() -> dict[str, Any]:
             )
             evaluator.write_text("print('evaluator')\n", encoding="utf-8")
 
-            kwargs = dict(
-                manuscript=manuscript, ledger=ledger, results=results_json,
-                bibliography=bib, job=job,
-            )
+            kwargs = {
+                "manuscript": manuscript, "ledger": ledger, "results": results_json,
+                "bibliography": bib, "job": job,
+            }
             if sample["riv_type"] == "ET":
                 kwargs["evaluator"] = evaluator
                 kwargs["evaluator_sha256"] = "0" * 64
