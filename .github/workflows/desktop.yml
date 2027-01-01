@@ -123,7 +123,7 @@ jobs:
             uvicorn==0.54.0 \
             httpx==0.28.1 \
             portalocker==4.4.1 \
-            cryptography==50.0.2 \
+            cryptography==51.0.1 \
             argon2-cffi==25.1.0 \
             "numpy>=1.26,<3" \
             "scipy>=1.11,<2" \
@@ -141,7 +141,7 @@ jobs:
             uvicorn==0.54.0 \
             httpx==0.28.1 \
             portalocker==4.4.1 \
-            cryptography==50.0.2 \
+            cryptography==51.0.1 \
             argon2-cffi==25.1.0 \
             "numpy>=1.26,<3" \
             "scipy>=1.11,<2" \
