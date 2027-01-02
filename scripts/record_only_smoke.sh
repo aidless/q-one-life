@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Record one synthetic observation with the stdlib CLI.
+# Record one synthetic observation with the CLI and portalocker.
 # No model, no network, no q-one-core or q-one-agent import.
 set -euo pipefail
 
@@ -15,7 +15,7 @@ export PYTHONPATH="$project_dir/src${PYTHONPATH:+:$PYTHONPATH}"
 python3 -m qone_life --data-dir "$work/life" init
 python3 -m qone_life --data-dir "$work/life" add-observation \
   --domain learning \
-  --metric focused_hours \
+  --metric mathematics_hours \
   --value 1 \
   --minimum 0 \
   --maximum 8 \
@@ -39,10 +39,10 @@ if report.get("global_score") is not None:
     raise SystemExit("record-only score produced a global score")
 if report.get("score_type") != "dimension_vector" or report.get("observations") != 1:
     raise SystemExit("unexpected score report")
-learning = report["dimensions"]["learning"]["metrics"]["focused_hours"]
+learning = report["dimensions"]["learning"]["metrics"]["mathematics_hours"]
 if learning["n"] != 1 or learning["score"] is None:
     raise SystemExit("smoke observation was not scored")
-if report["dimensions"]["energy"]["metrics"]["sleep_quality"]["score"] is not None:
+if report["dimensions"]["learning"]["metrics"]["mathematics_mastery"]["score"] is not None:
     raise SystemExit("a missing metric was imputed")
 print("record-only smoke ok")
 PY

@@ -6,17 +6,22 @@ Local decision workbench for one person: record goals, options, observations, an
 It is not medical advice and not financial advice.
 It does not execute consequential acts; a person confirms every choice, and stopping the program stops new recommendations.
 
-[![CI](https://github.com/aidless/q-one-life/actions/workflows/checks.yml/badge.svg)](https://github.com/aidless/q-one-life/actions/workflows/checks.yml)
+[![application checks](https://github.com/aidless/q-one-life/actions/workflows/checks.yml/badge.svg)](https://github.com/aidless/q-one-life/actions/workflows/checks.yml)
+[![desktop foundation](https://github.com/aidless/q-one-life/actions/workflows/desktop.yml/badge.svg)](https://github.com/aidless/q-one-life/actions/workflows/desktop.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-17382c.svg)](LICENSE)
 
 The badge is the default workflow, `checks.yml`. That workflow does not start Ollama, Laya, or a cloud model. A manual workflow, `model-smoke.yml`, only checks that the local smoke script still describes itself as a connectivity check. It does not run a model either.
 
 ## Record-only path
 
-Python 3.10 or newer, already installed. No model, no `pip`, and no clone of `q-one-core` or `q-one-agent`. This writes the legacy `events.jsonl` log used by the CLI. It does not start the Chinese web app, and it does not import the web stack.
+Use Python 3.10 or newer with `portalocker` for file locking. This path needs no model or checkout of the internal packages. This writes the legacy `events.jsonl` log used by the CLI. It does not start the Chinese web app, and it does not import the web stack.
 
 ```bash
 git clone https://github.com/aidless/q-one-life.git
 cd q-one-life
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install portalocker==4.4.2
 bash scripts/record_only_smoke.sh
 ```
 
@@ -27,7 +32,7 @@ The same CLI can record your own row. `--data-dir` goes before the subcommand. T
 ```bash
 PYTHONPATH=src python3 -m qone_life --data-dir "$HOME/qone-record" init
 PYTHONPATH=src python3 -m qone_life --data-dir "$HOME/qone-record" add-observation \
-  --domain learning --metric focused_hours \
+  --domain learning --metric mathematics_hours \
   --value 1 --minimum 0 --maximum 8 \
   --source "self-report"
 PYTHONPATH=src python3 -m qone_life --data-dir "$HOME/qone-record" score \
@@ -70,9 +75,106 @@ The image is a historical synthetic capture. Its pixels can differ from later co
 
 本仓库是 Q-One 的个人应用层：中文界面、本地存储、可选的真实模型接口、备份与恢复。`q-one-core` 和 `q-one-agent` 是固定提交的内部依赖，不是另外两套独立产品。
 
+> 普通 Agent 给出建议；Q-One 同时要求建议绑定输入、来源和可复算回执，失败时回退规则，无法验证时拒绝发布。
+
+![Q-One architecture](docs/images/qone-evidence-runtime-architecture.png)
+
+这是一个独立开发的消费级桌面应用与 Research Factory。Electron/TypeScript
+外壳启动隐藏的 PyInstaller Python sidecar；服务只监听随机回环端口，所有
+`/api/*` 请求都要求一次性 capability。没有模型时规则推荐仍能完成目标、行动、
+反馈、备份和恢复；启用本地模型后，Qwen3-0.6B 也只能细化已有候选。
+
+## 目录结构
+
+```
+q-one-life/
+├── src/qone_life/          # 应用核心：web.py (FastAPI), planner.py, review.py,
+│                           #   research_factory.py, suggestion.py, measurement.py …
+├── desktop/                # Electron/TypeScript 外壳 + Python sidecar 启动器
+├── packages/               # 内部 Python 包（与 q-one-core/q-one-agent 对接）
+├── research/               # Research Factory：pilot、噪声地板、账本、报告
+├── artifacts/resume-kit/   # 已生成的可复算证据（evidence.json + SHA256SUMS）
+├── tests/                  # pytest 套件（应用 + 研究工厂）
+├── scripts/                # setup.sh / run.sh / cleanroom-check.sh / 证据生成
+├── docs/                   # 蓝图、使用指南、验收、简历包、博客草稿
+└── examples/               # 合成模型与演示输入
+```
+
+## 当前证据
+
+| 范围 | 已验证 |
+|---|---|
+| Python | pytest 178 + 32 subtests；unittest 88 |
+| Desktop | TypeScript 单测 42；真实 sidecar + Qwen Electron E2E 5（2 个核心闭环、2 个 benchmark、1 个截图采集） |
+| 工程验收 | 6 个固定任务，规则与本地模型均为 6/6 目标匹配、trace 绑定、可执行步骤 |
+| Research Factory | 17 pilots；29/29 当前引用键解析；85 个未闭合 claim 被阻止进入发布候选 |
+| 发布状态 | Linux x64 unsigned-internal；**未签名、未公证、未公开发布** |
+
+- 三分钟演示脚本：[docs/demo/QONE_3_MINUTE_DEMO.zh-CN.md](docs/demo/QONE_3_MINUTE_DEMO.zh-CN.md)
+- 简历条目与面试要点：[docs/career/QONE_RESUME_PACK.zh-CN.md](docs/career/QONE_RESUME_PACK.zh-CN.md)
+- 真实界面截图：[artifacts/resume-kit/demo/](artifacts/resume-kit/demo/)
+- 可复算证据与哈希：[artifacts/resume-kit/evidence.json](artifacts/resume-kit/evidence.json)
+- 技术文章草稿：[为什么本地 Agent 需要证据门](docs/blog/2026-10-28-why-local-agents-need-evidence-gates.zh-CN.md)
+- 技术定位与 `q-one-core`、`q-one-agent` 的关系：[完整蓝图](docs/BLUEPRINT.zh-CN.md)
+
+```bash
+# 从源码复制到无冒号路径，重新安装并运行 Python、桌面单测与完整真实 E2E
+QONE_CLEANROOM_E2E=1 \
+QONE_RUN_RESUME_BENCHMARK=1 \
+QONE_CAPTURE_DEMO=1 \
+QONE_SIDECAR_BIN=/absolute/path/to/qone-life-sidecar \
+QONE_E2E_LOCAL_MODEL_PATH=/absolute/path/to/Qwen3-0.6B-Q8_0.gguf \
+bash scripts/cleanroom-check.sh
+```
+
+> 当前 Linux 安装包仅供内部验收，不能用“可下载”替代签名、干净机器升级、
+> 回滚和三平台真机测试。工作 SQLite 数据库受操作系统 ACL 保护，加密范围是
+> `.qonebackup` 备份容器，不是端到端加密。
+
+![Decision Studio（历史网页验收数据）](docs/images/studio-desktop.png)
+
 v0.4 首页以一个优先行动为中心：具体第一步、完成标准、可展开的依据，以及当天的计划预算。其他建议收为备选项。详见 [Decision Studio 改版与验收](docs/DECISION_STUDIO.zh-CN.md)。上面的截图是当时的合成验收画面。
 
-### 自动推荐怎样工作
+## 证明什么 / 不证明什么
+
+**证明什么（本仓库可复算）**：这是一个本地优先、证据可审计的个人决策 Agent。它把「建议必须绑定输入、来源与可复算回执」做成运行时约束：规则路径在没有模型时仍能完成目标、行动、反馈、备份与恢复；本地模型只细化已有候选；自动推荐在服务运行期间工作，数据默认留在本地。上述行为由 `tests/` 的 pytest 套件与桌面单测/E2E 覆盖，测试计数与运行命令见下方「复算」。
+
+**不证明什么（诚实性边界）**：
+- 不是外部效度研究、用户研究或收益声明。六任务基准是**本地工程验收检查**，不是推荐质量、留存或科学有效性的证据。
+- 未签名、未公证、未公开发布；未做三平台真机/干净机器升级与回滚验证。
+- 工作 SQLite 数据库受操作系统 ACL 保护，但**不是端到端加密**；加密范围只覆盖 `.qonebackup` 备份容器。
+- 合成体验文件不代表真实用户数据，不证明真实推荐有效；样本不足或方案无法区分时保持未知，不猜测。
+- 论文尚未达到发表就绪；Research Factory 的 source-identity 与独立方法评审仍阻塞。
+
+## 复算
+
+测试与证据均从仓库内的实际文件/命令重算，不依赖记忆：
+
+```bash
+# 1) 应用 + 研究工厂 pytest 套件（pytest 不在基础依赖里，先 pip install -e ".[dev]"；
+#    实测基线：381 passed + 40 subtests，2026-12-11 干净 venv）
+python3 -m pytest tests/ -q
+
+# 2) 若用项目运行环境
+bash scripts/setup.sh   # 建 venv + 固定依赖
+~/.local/share/q-one-runtime/venv/bin/python -m pytest tests/ -q
+
+# 3) 完整证据包（干净目录、真实 sidecar + Qwen 模型 E2E、六任务基准、哈希清单）
+QONE_CLEANROOM_E2E=1 QONE_RUN_RESUME_BENCHMARK=1 QONE_CAPTURE_DEMO=1 \
+QONE_SIDECAR_BIN=/absolute/path/to/qone-life-sidecar \
+QONE_E2E_LOCAL_MODEL_PATH=/absolute/path/to/Qwen3-0.6B-Q8_0.gguf \
+bash scripts/cleanroom-check.sh
+
+# 4) 证据清单与哈希核对（evidence.json + SHA256SUMS.txt 在 artifacts/resume-kit/）
+python3 scripts/build_resume_evidence.py --help
+```
+
+> 数字说明：README「当前证据」表中的 pytest 计数（178+32）来自
+> `artifacts/resume-kit/evidence.json`（干净目录运行的固件快照）；本机重新运行
+> `python3 -m pytest tests/ -q` 会得到当前源码的计数（2026-12-11 实测 381 passed
+> + 40 subtests，需先 `pip install -e ".[dev]"` 或跑 `scripts/setup.sh` 装 pytest）。两者都是真实运行输出，差异来自源码在快照之后的演进。
+
+## 自动推荐怎样工作
 
 只需先保存一个目标及完成标准。你不需要先创建决策、填写备选方案或点击“获取建议”。服务启动、目标/任务/近期观察变化以及跨日时，后台会检查当前状态并自动更新推荐，首页自动显示结果。显示不等于执行。
 

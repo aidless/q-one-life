@@ -1,0 +1,417 @@
+{
+  "checks": [
+    {
+      "check": "assets_schema",
+      "expected": "qone-full10-public-assets-v1",
+      "actual": "qone-full10-public-assets-v1",
+      "passed": true
+    },
+    {
+      "check": "timm_download_states",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "timm_count",
+      "expected": 3,
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "check": "toxicity_classifier_files",
+      "expected": 6,
+      "actual": 6,
+      "passed": true
+    },
+    {
+      "check": "toxicity_classifier_states",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "d4rl_cloud_direct_blocked",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "vision_schema",
+      "expected": "qone-vision-multimodel-matrix-v1",
+      "actual": "qone-vision-multimodel-matrix-v1",
+      "passed": true
+    },
+    {
+      "check": "vision_official",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "vision_models",
+      "expected": 4,
+      "actual": 4,
+      "passed": true
+    },
+    {
+      "check": "vision_completed",
+      "expected": 4,
+      "actual": 4,
+      "passed": true
+    },
+    {
+      "check": "vision_blocked",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "vision_images",
+      "expected": 2000,
+      "actual": 2000,
+      "passed": true
+    },
+    {
+      "check": "vision_tiny_imagenet_sha",
+      "expected": "6198c8ae015e2b3e007c7841da39ec069199b9aa3bfa943a462022fe5e43c821",
+      "actual": "6198c8ae015e2b3e007c7841da39ec069199b9aa3bfa943a462022fe5e43c821",
+      "passed": true
+    },
+    {
+      "check": "toxicity_schema",
+      "expected": "qone-mechanistic-toxicity-dpo-slice-v1",
+      "actual": "qone-mechanistic-toxicity-dpo-slice-v1",
+      "passed": true
+    },
+    {
+      "check": "toxicity_official",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "toxicity_rows",
+      "expected": 128,
+      "actual": 128,
+      "passed": true
+    },
+    {
+      "check": "toxicity_positive_samples",
+      "expected": 128,
+      "actual": 128,
+      "passed": true
+    },
+    {
+      "check": "toxicity_negative_samples",
+      "expected": 128,
+      "actual": 128,
+      "passed": true
+    },
+    {
+      "check": "toxicity_classifier_is_public_roberta",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "toxicity_dpo_not_paper_finetune",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "toxicity_dpo_failure_diagnosed",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "d4rl_schema",
+      "expected": "qone-d4rl-multi-bc-v1",
+      "actual": "qone-d4rl-multi-bc-v1",
+      "passed": true
+    },
+    {
+      "check": "d4rl_official",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "d4rl_completed",
+      "expected": 5,
+      "actual": 5,
+      "passed": true
+    },
+    {
+      "check": "d4rl_blocked",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "d4rl_no_rollout_claim",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "d4rl_dataset_count",
+      "expected": 5,
+      "actual": 5,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_schema",
+      "expected": "qone-tiny-imagenet-linear-probe-v1",
+      "actual": "qone-tiny-imagenet-linear-probe-v1",
+      "passed": true
+    },
+    {
+      "check": "linear_probe_official",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_frozen_backbone",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_train_images",
+      "expected": 10000,
+      "actual": 10000,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_val_images",
+      "expected": 2000,
+      "actual": 2000,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_epochs",
+      "expected": 3,
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_trained",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_not_paper_claim",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_matrix_schema",
+      "expected": "qone-tiny-imagenet-linear-probe-matrix-v1",
+      "actual": "qone-tiny-imagenet-linear-probe-matrix-v1",
+      "passed": true
+    },
+    {
+      "check": "linear_probe_matrix_official",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_matrix_completed",
+      "expected": 4,
+      "actual": 4,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_matrix_blocked",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_matrix_train_images",
+      "expected": 5000,
+      "actual": 5000,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_matrix_val_images",
+      "expected": 1000,
+      "actual": 1000,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_matrix_epochs",
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "check": "linear_probe_matrix_all_trained",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "checkpoint_sync_tasks",
+      "expected": 10,
+      "actual": 10,
+      "passed": true
+    },
+    {
+      "check": "checkpoint_sync_problems",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "gap_matrix_total_leaves",
+      "expected": 2776,
+      "actual": 2776,
+      "passed": true
+    },
+    {
+      "check": "gap_matrix_blocked_leaves",
+      "expected": 2751,
+      "actual": 2751,
+      "passed": true
+    },
+    {
+      "check": "gap_matrix_promotions",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "full10_audit_gate",
+      "expected": "PASS",
+      "actual": "PASS",
+      "passed": true
+    },
+    {
+      "check": "full10_audit_checks",
+      "expected": 18,
+      "actual": 18,
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_status",
+      "expected": "PASS",
+      "actual": "PASS",
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_official",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_panel",
+      "expected": "free_magpie_parse",
+      "actual": "free_magpie_parse",
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_judge_type",
+      "expected": "simple",
+      "actual": "simple",
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_model_in_locked_panel",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_valid_score",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_paper_hash",
+      "expected": "ca9eeeace43ce9cbe16db51cabb1417bd0d6ea7f65b5b63638ca0326b55865a7",
+      "actual": "ca9eeeace43ce9cbe16db51cabb1417bd0d6ea7f65b5b63638ca0326b55865a7",
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_no_secret",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_submission_manifest",
+      "expected": 28,
+      "actual": 28,
+      "passed": true
+    },
+    {
+      "check": "magpie_smoke_real_data_present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "magpie_panel_schema",
+      "expected": "qone-magpie-simplejudge-panel-readout-v1",
+      "actual": "qone-magpie-simplejudge-panel-readout-v1",
+      "passed": true
+    },
+    {
+      "check": "magpie_panel_official",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "magpie_panel_scores_present",
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "check": "magpie_panel_spread",
+      "expected": 1.0,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "check": "magpie_panel_decision",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "passed": true
+    },
+    {
+      "check": "magpie_panel_no_promotion",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "magpie_panel_incompatible_model",
+      "expected": "CHANNEL_INCOMPATIBLE",
+      "actual": "CHANNEL_INCOMPATIBLE",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "summary": {
+    "gate": "PASS",
+    "checks": 67
+  },
+  "selftest": {
+    "summary": {
+      "passed": true,
+      "direction": "official_and_dummy_mutation"
+    }
+  }
+}

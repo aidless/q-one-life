@@ -3,7 +3,7 @@
     "title": "Q-One Life",
     "domain": "local personal ontology and review workflows",
     "status": "work-in-progress",
-    "version": "0.7.1",
+    "version": "0.8.0.dev0",
     "external_validation": false,
     "note": "version matches pyproject.toml. experiments is empty. This file is not a user count, an efficacy result, or an external evaluation."
   },

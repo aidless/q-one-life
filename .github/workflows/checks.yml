@@ -2,18 +2,37 @@ name: application checks
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  lint:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ruff==0.16.10
+      - run: python -m ruff check src/ tests/
   record-only:
     name: record-only and drift (no model)
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ['3.10', '3.12']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install the CLI file lock
+        run: python -m pip install portalocker==4.4.2
       - name: Record-only smoke without a model or internal packages
         run: bash scripts/record_only_smoke.sh
       - name: Version and workflow drift
@@ -23,20 +42,24 @@ jobs:
           node --check < src/qone_life/static/app.js
           node --input-type=module - < tests/test_app_render.mjs
 
-  application-fixtures:
+  application:
     name: application tests with model fixtures
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ['3.10', '3.12']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install pinned dependencies
-        run: |
-          python -m pip install -r requirements.txt
-          python -m pip install .
-      - name: Unit tests use injected fixtures
-        run: python -m unittest discover -s tests -v
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install . pytest
+      - run: python -m pytest -q
+      - run: node --check < src/qone_life/static/app.js
+      - run: node --input-type=module - < tests/test_app_render.mjs
+      - run: node tests/test_site.mjs
+      - run: python -m unittest discover -s tests -v

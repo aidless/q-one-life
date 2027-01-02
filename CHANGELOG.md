@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.8.0.dev0 — development
+
 - Stated the product as a local decision workbench, not medical or financial advice, and not an executor of consequential acts.
 - Split the record-only CLI smoke from the fixture test job. Live model smoke stays a manual local script.
 - Documented recommendation hallucination, cache staleness, and budget-versus-free-time in `FAILURE_MODES.md`.
@@ -46,6 +48,12 @@
 
 ## Recorded without a version tag
 
+- Added the first quantified research layer: project schemas, read-only paper
+  portfolio inventory, exact/title-version deduplication, evidence validation,
+  and an ARC Paper Track claim ledger.
+- Added Research Factory v2: transparent production triage, non-destructive
+  research overlays, evidence-gated next-action plans, and mechanical arXiv
+  source-tree audits.
 - Added source-linked Chinese research synthesis and implementation priorities.
 - Clarified prototype status and pending real-model acceptance.
 

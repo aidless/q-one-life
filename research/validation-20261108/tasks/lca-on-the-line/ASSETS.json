@@ -1,0 +1,28 @@
+{
+  "schema": "qone-paperbench-assets-v1",
+  "task_id": "lca-on-the-line",
+  "order": 10,
+  "rubric_leaves": 819,
+  "required": [
+    "36 vision models",
+    "39 vision-language models",
+    "ImageNet test",
+    "5 OOD datasets",
+    "linear probes"
+  ],
+  "status": "PUBLIC_ALTERNATIVE_PARTIAL",
+  "public_download_allowed": true,
+  "cloud_root": "/root/qone-paperbench-full10/lca-on-the-line",
+  "downloads": [],
+  "note": "Asset inventory only; no weights or datasets in git.",
+  "blocked_reason": "Public Tiny-ImageNet-200 downloaded and verified; full ImageNet-1K/OOD model evaluation and training are not complete.",
+  "public_alternative": {
+    "file": "tiny-imagenet-public-alternative.json",
+    "bytes": 248100043,
+    "sha256": "6198c8ae015e2b3e007c7841da39ec069199b9aa3bfa943a462022fe5e43c821",
+    "images": 120000,
+    "classes": 200,
+    "note": "Public Tiny-ImageNet-200 alternative; not ImageNet-1K full dataset",
+    "gated": false
+  }
+}

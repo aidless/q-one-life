@@ -1,12 +1,15 @@
 """Application acceptance with an explicitly injected model fixture, never a live-model claim."""
 import copy
 import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
 from fastapi.testclient import TestClient
 from qone_agent.runtime import ProviderError, RunResult
+
 from qone_life import __version__
 from qone_life.web import create_app
 
@@ -96,12 +99,25 @@ class WebTests(unittest.TestCase):
         self.assertEqual(openapi.status_code, 200, openapi.text)
         self.assertEqual(openapi.json()["info"]["version"], __version__)
 
+    def test_bootstrap_exposes_consumer_locale_and_first_run_state(self):
+        data = self.bootstrap()
+        self.assertIn(data["locale"], {"zh-CN", "en-US"})
+        self.assertIn("language", data["settings"])
+        self.assertFalse(data["settings"]["onboarding_complete"])
+        settings = self.post("settings", {"language": "en-US"})
+        self.assertEqual(settings["language"], "en-US")
+        self.assertEqual(settings["resolved_language"], "en-US")
+        self.assertTrue(self.post("settings", {"onboarding_complete": True})["onboarding_complete"])
+        self.post("settings", {"language": "fr-FR"}, 400)
+        self.post("settings", {"onboarding_complete": "yes"}, 400)
+
     def test_secret_is_never_returned_or_included_in_backup(self):
         settings = self.post("settings", {"cloud_key": "secret-unique"})
         self.assertTrue(settings["cloud_key_set"])
         for path in ("bootstrap", "settings", "backup", "export"):
             self.assertNotIn("secret-unique", self.client.get("/api/" + path).text)
-        self.assertEqual((Path(self.temp.name) / "settings.json").stat().st_mode & 0o777, 0o600)
+        if os.name != "nt":
+            self.assertEqual((Path(self.temp.name) / "settings.json").stat().st_mode & 0o777, 0o600)
         self.post("settings", {"cloud_key": ""})
         self.assertTrue(self.bootstrap()["settings"]["cloud_key_set"])
 
@@ -182,7 +198,8 @@ class WebTests(unittest.TestCase):
         self.post("metrics", {"name": "test"}, 201)
         backup = self.client.get("/api/backup").json()
         backup["tables"]["metrics"][0]["maximum"] = 0
-        with tempfile.TemporaryDirectory() as folder:
-            with TestClient(create_app(folder), base_url="http://localhost", headers=HEADERS) as other:
-                self.assertEqual(other.post("/api/restore", json=backup).status_code, 400)
-                self.assertEqual(other.get("/api/bootstrap").json()["scores"]["metrics"], [])
+        with tempfile.TemporaryDirectory() as folder, TestClient(
+            create_app(folder), base_url="http://localhost", headers=HEADERS
+        ) as other:
+            self.assertEqual(other.post("/api/restore", json=backup).status_code, 400)
+            self.assertEqual(other.get("/api/bootstrap").json()["scores"]["metrics"], [])

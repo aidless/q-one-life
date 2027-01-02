@@ -10,3 +10,18 @@ build/
 *.private.*
 .life-data/
 .DS_Store
+
+# research factory: 过程备份与缓存不入库，证据本体入库
+research/**/*.bak*
+research/**/*.pyc
+research/**/__pycache__/
+research/**/.pytest_cache/
+node_modules/
+desktop/release/
+desktop/node_modules/
+
+# 历史快照仅作本地回溯，不入库
+artifacts/**/history/
+research/validation-20261106/datasets/semantic-self-consistency/raw/
+research/validation-20261106/datasets/mechanistic-understanding/train.csv
+research/paperbench-submissions/mechanistic-understanding/data/jigsaw_train.csv

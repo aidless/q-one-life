@@ -1,0 +1,14 @@
+# Research evidence ledgers use "key" as a JSON field name (claim ids, model
+# ids), and the audit reports quote that field. They are not credentials.
+# Scope the exception to the generic-api-key rule and to the exact evidence
+# trees so a real provider key in code is still caught.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "JSON 'key' fields and audit prose in research evidence"
+paths = [
+  '''.*research/pilot-bench-noise-floor/.*''',
+  '''.*research/pilot-paper2-coupling/evidence/upstream/source/experiments/T6_ensemble_K4\.json''',
+  '''.*artifacts/research-factory/.*/report-audit\.md''',
+]

@@ -1,0 +1,77 @@
+{
+  "checks": [
+    {
+      "check": "leaf_count",
+      "expected": 2776,
+      "actual": 2776,
+      "passed": true
+    },
+    {
+      "check": "task_count",
+      "expected": 10,
+      "actual": 10,
+      "passed": true
+    },
+    {
+      "check": "verified_leaves",
+      "expected": 2776,
+      "actual": 25,
+      "passed": false
+    },
+    {
+      "check": "blocked_leaves",
+      "expected": 0,
+      "actual": 2751,
+      "passed": false
+    },
+    {
+      "check": "unverified_leaves",
+      "expected": 0,
+      "actual": 2751,
+      "passed": false
+    },
+    {
+      "check": "panel_models",
+      "expected": 3,
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "check": "panel_official",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "judge_disagreement_problems",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "problems",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "problems": [],
+  "state_counts": {
+    "blocked": 2751,
+    "verified": 3,
+    "out_of_scope_waived": 22
+  },
+  "summary": {
+    "gate": "BLOCKED",
+    "passed": false,
+    "blocked": true
+  },
+  "selftest": {
+    "summary": {
+      "passed": true,
+      "direction_a_problems": 35,
+      "direction_b_problems": 36,
+      "restored_problems": 3
+    }
+  }
+}

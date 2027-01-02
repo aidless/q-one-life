@@ -1,0 +1,16 @@
+{
+  "schema": "qone-paperbench-checkpoint-v1",
+  "task_id": "self-expansion",
+  "order": 6,
+  "status": "BLOCKED",
+  "verified_leaves": 0,
+  "waived_leaves": 0,
+  "blocked_leaves": 253,
+  "unverified_leaves": 0,
+  "elapsed_gpu_hours": 0.0,
+  "note": "Checkpoint counters synchronized from leaf-ledger.json; not a reproduction result.",
+  "blocked_reason": "Public Tiny-ImageNet-200 downloaded and verified; full ImageNet-1K/OOD model evaluation and training are not complete.",
+  "last_checked": "2026-11-08",
+  "asset_status": "PUBLIC_ALTERNATIVE_PARTIAL",
+  "ledger_state": "counts_from_leaf_ledger"
+}

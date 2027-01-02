@@ -8,13 +8,13 @@ jobs:
   local-only:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Point at the local script and do not start Ollama
         run: |
           python3 - <<'PY'
           from pathlib import Path
           text = Path("scripts/model_smoke.py").read_text(encoding="utf-8")
-          if "not a benchmark or calibration study" not in text:
+          if "不是基准测试，也不是校准研究" not in text:
               raise SystemExit("model_smoke.py lost its scope line")
           print("This job does not start Ollama, Laya, or a cloud model.")
           print("On a machine you control, start the app, then run:")

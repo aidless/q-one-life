@@ -175,7 +175,7 @@ def main() -> None:
         fail("model-smoke.yml no longer states that it does not start Ollama")
 
     smoke = read("scripts/model_smoke.py")
-    if "not a benchmark or calibration study" not in smoke:
+    if "不是基准测试，也不是校准研究" not in smoke:
         fail("scripts/model_smoke.py lost its scope line")
     setup = read("scripts/setup.sh")
     if "requirements.txt" not in setup or "pip install" not in setup:
