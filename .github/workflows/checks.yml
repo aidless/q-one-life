@@ -12,12 +12,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - run: python -m pip install ruff==0.16.10
       - run: python -m ruff check src/ tests/
+  record-only:
+    name: record-only and drift (no model)
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the CLI file lock
+        run: python -m pip install portalocker==4.4.2
+      - name: Record-only smoke without a model or internal packages
+        run: bash scripts/record_only_smoke.sh
+      - name: Version and workflow drift
+        run: python scripts/check_drift.py
+      - name: Frontend syntax and render fixture
+        run: |
+          node --check < src/qone_life/static/app.js
+          node --input-type=module - < tests/test_app_render.mjs
+
   application:
+    name: application tests with model fixtures
     timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
@@ -36,3 +62,4 @@ jobs:
       - run: node --check < src/qone_life/static/app.js
       - run: node --input-type=module - < tests/test_app_render.mjs
       - run: node tests/test_site.mjs
+      - run: python -m unittest discover -s tests -v
